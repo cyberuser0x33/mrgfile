@@ -1,0 +1,7 @@
+/vendor/bundle/
+.bundle/
+/tmp/
+/log/
+/public/assets/
+/public/packs/
+.byebug_history

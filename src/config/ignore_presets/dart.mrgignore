@@ -1,0 +1,13 @@
+# Dart / Flutter
+.dart_tool/
+.pub-cache/
+.pub/
+/build/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+/android/.gradle/
+/ios/Pods/
+/ios/.symlinks/
+*.g.dart
+*.freezed.dart

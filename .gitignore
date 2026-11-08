@@ -1,11 +1,8 @@
-/target
+target/
+Cargo.lock
+# mrgfile
 .mrgignore
-mrg-mrgfiles.txt
-mrg-mrgfiles/
 mrg-*.txt
 mrg-*/
-optimization.txt
-token-statistics.xlsx
-test_project/
-*.xlsx
-*.png
+.idea/
+.vscode/

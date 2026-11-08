@@ -1,0 +1,6 @@
+/target/
+**/*.rs.bk
+*.profraw
+*.profdata
+flamegraph.svg
+perf.data*

@@ -1,0 +1,10 @@
+# C# / .NET (bin/ and obj/ exist per project here, so they are not anchored)
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+/artifacts/
+/packages/
+project.lock.json

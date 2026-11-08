@@ -1,0 +1,9 @@
+# Swift / iOS / macOS
+.build/
+.swiftpm/
+/Pods/
+DerivedData/
+xcuserdata/
+Carthage/Build/
+/build/
+*.xcuserstate

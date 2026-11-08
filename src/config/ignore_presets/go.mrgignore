@@ -1,0 +1,5 @@
+/vendor/
+/bin/
+go.work.sum
+*.pb.go
+*_gen.go

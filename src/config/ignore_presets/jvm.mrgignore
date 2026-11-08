@@ -1,0 +1,10 @@
+# Java / Kotlin / Gradle / Maven
+/build/
+/target/
+/out/
+.gradle/
+.kotlin/
+.mvn/wrapper/
+gradle/wrapper/
+local.properties
+hs_err_pid*.log
