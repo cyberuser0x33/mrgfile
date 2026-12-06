@@ -17,10 +17,10 @@ pub struct CloneOutcome {
 /// Clones `url` (optionally a branch/tag/commit `rev`) into the empty directory `dest`.
 pub fn clone_shallow(url: &str, rev: Option<&str>, dest: &Path, note: &mut dyn FnMut(&str)) -> Result<CloneOutcome> {
     validate_url(url).map_err(|e| MrgError::usage(e.to_string()))?;
-    if let Some(r) = rev {
-        if r.starts_with('-') || r.chars().any(|c| c.is_control() || c.is_whitespace()) {
-            return Err(MrgError::usage("invalid --rev value"));
-        }
+    if let Some(r) = rev
+        && (r.starts_with('-') || r.chars().any(|c| c.is_control() || c.is_whitespace()))
+    {
+        return Err(MrgError::usage("invalid --rev value"));
     }
 
     #[cfg(feature = "gix-clone")]

@@ -153,10 +153,10 @@ fn process_one(env: &Env<'_>, f: &Cand) -> Processed {
                         note = Some(Note::NotText(reason));
                     }
                     Classified::Text(text) => {
-                        if env.secret_scan {
-                            if let Some(label) = secrets::find_secret(text) {
-                                note = Some(Note::Secret(label));
-                            }
+                        if env.secret_scan
+                            && let Some(label) = secrets::find_secret(text)
+                        {
+                            note = Some(Note::Secret(label));
                         }
                         let mode = if env.mode == Mode::Skeleton && !env.scope.matches(&f.rel) {
                             Mode::Full
@@ -273,12 +273,14 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
         }
         Dest::Stdout => std::env::temp_dir(),
     };
-    if let Dest::File(p) = &dest {
-        if p.exists() && !req.is_update && !ctx.yes {
-            let ok = sw.paused(|| ctx.prompter.confirm(&format!("{} exists. Overwrite?", p.display()), false))?;
-            if !ok {
-                return Err(MrgError::Other(format!("{} exists; use --yes, `mrg update` or -o", p.display())));
-            }
+    if let Dest::File(p) = &dest
+        && p.exists()
+        && !req.is_update
+        && !ctx.yes
+    {
+        let ok = sw.paused(|| ctx.prompter.confirm(&format!("{} exists. Overwrite?", p.display()), false))?;
+        if !ok {
+            return Err(MrgError::Other(format!("{} exists; use --yes, `mrg update` or -o", p.display())));
         }
     }
 
@@ -359,18 +361,18 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
 
     // never merge our own output
     let mut own_outputs: Vec<String> = Vec::new();
-    if let Dest::File(p) = &dest {
-        if let (Ok(dir), Some(name)) = (std::fs::canonicalize(&out_dir), p.file_name()) {
-            if let Ok(rel) = dir.join(name).strip_prefix(&root) {
-                if let Some(s) = rel.to_str() {
-                    own_outputs.push(s.replace('\\', "/"));
-                }
-            }
-            if let Ok(rel) = dir.join(format!("mrg-{project}")).strip_prefix(&root) {
-                if let Some(s) = rel.to_str() {
-                    own_outputs.push(format!("{}/", s.replace('\\', "/")));
-                }
-            }
+    if let Dest::File(p) = &dest
+        && let (Ok(dir), Some(name)) = (std::fs::canonicalize(&out_dir), p.file_name())
+    {
+        if let Ok(rel) = dir.join(name).strip_prefix(&root)
+            && let Some(s) = rel.to_str()
+        {
+            own_outputs.push(s.replace('\\', "/"));
+        }
+        if let Ok(rel) = dir.join(format!("mrg-{project}")).strip_prefix(&root)
+            && let Some(s) = rel.to_str()
+        {
+            own_outputs.push(format!("{}/", s.replace('\\', "/")));
         }
     }
 

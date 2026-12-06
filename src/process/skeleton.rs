@@ -16,13 +16,13 @@ fn note(ext: &str) -> &'static str {
 
 pub fn skeleton(src: &str, ext: &str, out: &mut String) {
     out.push_str(note(ext));
-    if let Some(l) = lang::lang_for(ext) {
-        if let Some(tree) = lang::parse(&l, src) {
-            let before = out.len();
-            walk(tree.root_node(), src, l.spec, out);
-            if out.len() > before {
-                return;
-            }
+    if let Some(l) = lang::lang_for(ext)
+        && let Some(tree) = lang::parse(&l, src)
+    {
+        let before = out.len();
+        walk(tree.root_node(), src, l.spec, out);
+        if out.len() > before {
+            return;
         }
     }
     fallback::skeleton(src, ext, out);
@@ -60,35 +60,35 @@ fn indent_of<'a>(src: &'a str, node: Node<'_>) -> &'a str {
 fn walk(node: Node<'_>, src: &str, spec: &Spec, out: &mut String) {
     let kind = node.kind();
 
-    if let Some(d) = spec.containers.iter().find(|d| d.kind == kind) {
-        if let Some(body) = body_of(node, d.bodies) {
-            out.push_str(signature(src, node, body.start_byte()));
-            out.push_str(if spec.indent_blocks { ":\n" } else { " {\n" });
-            let mut c = body.walk();
-            for child in body.children(&mut c) {
-                walk(child, src, spec, out);
-            }
-            if !spec.indent_blocks {
-                out.push_str(indent_of(src, node));
-                out.push_str("}\n");
-            }
-            out.push('\n');
-            return;
+    if let Some(d) = spec.containers.iter().find(|d| d.kind == kind)
+        && let Some(body) = body_of(node, d.bodies)
+    {
+        out.push_str(signature(src, node, body.start_byte()));
+        out.push_str(if spec.indent_blocks { ":\n" } else { " {\n" });
+        let mut c = body.walk();
+        for child in body.children(&mut c) {
+            walk(child, src, spec, out);
         }
+        if !spec.indent_blocks {
+            out.push_str(indent_of(src, node));
+            out.push_str("}\n");
+        }
+        out.push('\n');
+        return;
     }
-    if let Some(d) = spec.functions.iter().find(|d| d.kind == kind) {
-        if let Some(body) = body_of(node, d.bodies) {
-            out.push_str(signature(src, node, body.start_byte()));
-            out.push_str(if spec.indent_blocks { " ...\n" } else { " { ... }\n" });
-            return;
-        }
+    if let Some(d) = spec.functions.iter().find(|d| d.kind == kind)
+        && let Some(body) = body_of(node, d.bodies)
+    {
+        out.push_str(signature(src, node, body.start_byte()));
+        out.push_str(if spec.indent_blocks { " ...\n" } else { " { ... }\n" });
+        return;
     }
-    if let Some(d) = spec.types.iter().find(|d| d.kind == kind) {
-        if let Some(body) = body_of(node, d.bodies) {
-            out.push_str(signature(src, node, body.start_byte()));
-            out.push_str(" { ... }\n");
-            return;
-        }
+    if let Some(d) = spec.types.iter().find(|d| d.kind == kind)
+        && let Some(body) = body_of(node, d.bodies)
+    {
+        out.push_str(signature(src, node, body.start_byte()));
+        out.push_str(" { ... }\n");
+        return;
     }
     if spec.passthrough.contains(&kind) || is_leaf_declaration(kind, spec, node) {
         out.push_str(text(src, line_start(src, node.start_byte()), node.end_byte()));

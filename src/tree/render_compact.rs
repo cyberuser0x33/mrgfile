@@ -101,11 +101,11 @@ pub fn render(items: &[Item<'_>], depth: Option<usize>, out: &mut String) {
         if matches!(kind, RowKind::Skipped | RowKind::IgnoredDir) {
             any_marker = true;
         }
-        if let Some(max) = depth {
-            if dir_depth(dir) > max {
-                rows.push(Row { dir: ancestor(dir, max), name: "", kind: RowKind::Hidden, count: None });
-                continue;
-            }
+        if let Some(max) = depth
+            && dir_depth(dir) > max
+        {
+            rows.push(Row { dir: ancestor(dir, max), name: "", kind: RowKind::Hidden, count: None });
+            continue;
         }
         rows.push(Row { dir, name, kind, count: it.count });
     }
@@ -176,52 +176,53 @@ fn write_group(out: &mut String, group: &[Row<'_>]) {
             RowKind::Skipped | RowKind::File => {
                 let marker = r.kind == RowKind::Skipped;
                 // 1) ext group
-                if marker && !needs_quote(r.name) {
-                    if let Some(dot) = r.name.rfind('.').filter(|&d| d > 0 && d + 1 < r.name.len()) {
-                        let ext = &r.name[dot..];
-                        if let Some(g) = ext_groups.iter_mut().find(|g| g.0 == ext && g.1 >= MIN_EXT_GROUP) {
-                            if !g.2 {
-                                g.2 = true;
-                                let _ = write!(out, " *{ext}×{}!", g.1);
-                            }
-                            k += 1;
-                            continue;
+                if marker
+                    && !needs_quote(r.name)
+                    && let Some(dot) = r.name.rfind('.').filter(|&d| d > 0 && d + 1 < r.name.len())
+                {
+                    let ext = &r.name[dot..];
+                    if let Some(g) = ext_groups.iter_mut().find(|g| g.0 == ext && g.1 >= MIN_EXT_GROUP) {
+                        if !g.2 {
+                            g.2 = true;
+                            let _ = write!(out, " *{ext}×{}!", g.1);
                         }
+                        k += 1;
+                        continue;
                     }
                 }
                 // 2) numbered range
-                if !needs_quote(r.name) {
-                    if let Some((pre, digits, suf)) = split_number(r.name).filter(|(_, d, _)| d.len() <= 18) {
-                        let first: u64 = digits.parse().unwrap_or(0);
-                        let mut last = k;
-                        let mut expect = first;
-                        while last + 1 < entries.len() {
-                            let n = entries[last + 1];
-                            if n.kind != r.kind || needs_quote(n.name) {
-                                break;
-                            }
-                            match split_number(n.name) {
-                                Some((p2, d2, s2))
-                                    if p2 == pre
-                                        && s2 == suf
-                                        && d2.len() == digits.len()
-                                        && d2.parse::<u64>().ok() == expect.checked_add(1) =>
-                                {
-                                    expect += 1;
-                                    last += 1;
-                                }
-                                _ => break,
-                            }
+                if !needs_quote(r.name)
+                    && let Some((pre, digits, suf)) = split_number(r.name).filter(|(_, d, _)| d.len() <= 18)
+                {
+                    let first: u64 = digits.parse().unwrap_or(0);
+                    let mut last = k;
+                    let mut expect = first;
+                    while last + 1 < entries.len() {
+                        let n = entries[last + 1];
+                        if n.kind != r.kind || needs_quote(n.name) {
+                            break;
                         }
-                        if last + 1 - k >= MIN_RANGE {
-                            let w = digits.len();
-                            let _ = write!(out, " {pre}{{{first:0w$}..{expect:0w$}}}{suf}");
-                            if marker {
-                                out.push('!');
+                        match split_number(n.name) {
+                            Some((p2, d2, s2))
+                                if p2 == pre
+                                    && s2 == suf
+                                    && d2.len() == digits.len()
+                                    && d2.parse::<u64>().ok() == expect.checked_add(1) =>
+                            {
+                                expect += 1;
+                                last += 1;
                             }
-                            k = last + 1;
-                            continue;
+                            _ => break,
                         }
+                    }
+                    if last + 1 - k >= MIN_RANGE {
+                        let w = digits.len();
+                        let _ = write!(out, " {pre}{{{first:0w$}..{expect:0w$}}}{suf}");
+                        if marker {
+                            out.push('!');
+                        }
+                        k = last + 1;
+                        continue;
                     }
                 }
                 out.push(' ');

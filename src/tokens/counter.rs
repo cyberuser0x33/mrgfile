@@ -50,10 +50,10 @@ impl TokenCounter for HfCounter {
         while !rest.is_empty() {
             let mut end = rest.len().min(CHUNK);
             if end < rest.len() {
-                if let Some(nl) = memchr::memrchr(b'\n', &rest.as_bytes()[..end]) {
-                    if nl > 0 {
-                        end = nl + 1;
-                    }
+                if let Some(nl) = memchr::memrchr(b'\n', &rest.as_bytes()[..end])
+                    && nl > 0
+                {
+                    end = nl + 1;
                 }
                 while !rest.is_char_boundary(end) {
                     end -= 1;

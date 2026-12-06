@@ -51,14 +51,13 @@ pub fn embedded() -> Manifest {
 
 /// User override first, embedded manifest otherwise (a broken override is ignored).
 pub fn load() -> Manifest {
-    if let Some(p) = settings::user_manifest_path() {
-        if let Ok(text) = std::fs::read_to_string(p) {
-            if let Ok(m) = serde_json::from_str::<Manifest>(&text) {
-                if m.schema == 1 && !m.entries.is_empty() {
-                    return m;
-                }
-            }
-        }
+    if let Some(p) = settings::user_manifest_path()
+        && let Ok(text) = std::fs::read_to_string(p)
+        && let Ok(m) = serde_json::from_str::<Manifest>(&text)
+        && m.schema == 1
+        && !m.entries.is_empty()
+    {
+        return m;
     }
     embedded()
 }

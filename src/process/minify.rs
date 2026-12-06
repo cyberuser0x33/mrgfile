@@ -3,27 +3,27 @@
 use super::{fallback, lang};
 
 pub fn minify(src: &str, ext: &str, out: &mut String) {
-    if let Some(l) = lang::lang_for(ext) {
-        if let Some(tree) = lang::parse(&l, src) {
-            let ranges = comment_ranges(&tree);
-            let mut stripped = String::with_capacity(src.len());
-            let mut from = 0;
-            for (s, e) in ranges {
-                if s < from || e > src.len() {
-                    continue;
-                }
-                stripped.push_str(&src[from..s]);
-                let prev_ws = stripped.chars().next_back().is_none_or(char::is_whitespace);
-                let next_ws = src[e..].chars().next().is_none_or(char::is_whitespace);
-                if !prev_ws && !next_ws {
-                    stripped.push(' ');
-                }
-                from = e;
+    if let Some(l) = lang::lang_for(ext)
+        && let Some(tree) = lang::parse(&l, src)
+    {
+        let ranges = comment_ranges(&tree);
+        let mut stripped = String::with_capacity(src.len());
+        let mut from = 0;
+        for (s, e) in ranges {
+            if s < from || e > src.len() {
+                continue;
             }
-            stripped.push_str(&src[from..]);
-            fallback::normalize_lines(&stripped, out);
-            return;
+            stripped.push_str(&src[from..s]);
+            let prev_ws = stripped.chars().next_back().is_none_or(char::is_whitespace);
+            let next_ws = src[e..].chars().next().is_none_or(char::is_whitespace);
+            if !prev_ws && !next_ws {
+                stripped.push(' ');
+            }
+            from = e;
         }
+        stripped.push_str(&src[from..]);
+        fallback::normalize_lines(&stripped, out);
+        return;
     }
     fallback::minify(src, ext, out);
 }

@@ -139,25 +139,23 @@ fn push_token(out: &mut Vec<Parsed>, dir: &str, tok: &Token) {
 
     if !tok.quoted {
         // `*.ext×N!`
-        if name.starts_with('*') {
-            if let Some((pat, n)) = name.split_once('×') {
-                out.push(Parsed { path: join(dir, pat), kind: Kind::Skipped, count: n.parse().ok() });
-                return;
-            }
+        if name.starts_with('*')
+            && let Some((pat, n)) = name.split_once('×')
+        {
+            out.push(Parsed { path: join(dir, pat), kind: Kind::Skipped, count: n.parse().ok() });
+            return;
         }
         // `prefix{a..b}suffix`
-        if let (Some(o), Some(c)) = (name.find('{'), name.find('}')) {
-            if o < c {
-                if let Some((a, b)) = name[o + 1..c].split_once("..") {
-                    if let (Ok(lo), Ok(hi)) = (a.parse::<u64>(), b.parse::<u64>()) {
-                        let (pre, suf, w) = (&name[..o], &name[c + 1..], a.len());
-                        for v in lo..=hi {
-                            out.push(Parsed { path: join(dir, &format!("{pre}{v:0w$}{suf}")), kind, count: None });
-                        }
-                        return;
-                    }
-                }
+        if let (Some(o), Some(c)) = (name.find('{'), name.find('}'))
+            && o < c
+            && let Some((a, b)) = name[o + 1..c].split_once("..")
+            && let (Ok(lo), Ok(hi)) = (a.parse::<u64>(), b.parse::<u64>())
+        {
+            let (pre, suf, w) = (&name[..o], &name[c + 1..], a.len());
+            for v in lo..=hi {
+                out.push(Parsed { path: join(dir, &format!("{pre}{v:0w$}{suf}")), kind, count: None });
             }
+            return;
         }
     }
     out.push(Parsed { path: join(dir, &name), kind, count });

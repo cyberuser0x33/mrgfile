@@ -39,10 +39,12 @@ pub fn validate_url(url: &str) -> Result<(), UrlError> {
         return Ok(());
     }
     // scp-like: [user@]host:path
-    if let Some((host, path)) = u.split_once(':') {
-        if !host.is_empty() && !path.is_empty() && !host.contains('/') {
-            return Ok(());
-        }
+    if let Some((host, path)) = u.split_once(':')
+        && !host.is_empty()
+        && !path.is_empty()
+        && !host.contains('/')
+    {
+        return Ok(());
     }
     // plain local path
     Ok(())

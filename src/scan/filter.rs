@@ -37,12 +37,12 @@ pub fn build_rules(root: &Path, opts: RuleOptions, fallback: Option<&str>) -> Ig
     let mut builder = GitignoreBuilder::new(root);
     let mut sources = Vec::new();
 
-    if opts.use_mrgignore {
-        if let Some(global) = settings::global_ignore_path() {
-            if global.is_file() && builder.add(&global).is_none() {
-                sources.push(RuleSource::GlobalMrgignore(global));
-            }
-        }
+    if opts.use_mrgignore
+        && let Some(global) = settings::global_ignore_path()
+        && global.is_file()
+        && builder.add(&global).is_none()
+    {
+        sources.push(RuleSource::GlobalMrgignore(global));
     }
     if opts.use_gitignore {
         let gi = root.join(".gitignore");

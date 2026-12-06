@@ -48,7 +48,7 @@ pub fn hex(bytes: &[u8]) -> String {
 
 /// Parses lowercase/uppercase hex into bytes. Returns `None` on malformed input.
 pub fn unhex(s: &str) -> Option<Vec<u8>> {
-    if s.len() % 2 != 0 {
+    if !s.len().is_multiple_of(2) {
         return None;
     }
     let b = s.as_bytes();
@@ -59,7 +59,7 @@ pub fn unhex(s: &str) -> Option<Vec<u8>> {
         _ => None,
     };
     let mut out = Vec::with_capacity(b.len() / 2);
-    for pair in b.chunks_exact(2) {
+    for pair in b.as_chunks::<2>().0 {
         out.push(val(pair[0])? << 4 | val(pair[1])?);
     }
     Some(out)
