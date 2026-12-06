@@ -4,6 +4,8 @@ use super::Ctx;
 use crate::cli::args::InitArgs;
 use crate::config::presets::{self, Preset};
 use crate::error::{IoContext, MrgError, Result};
+use crate::ui::{self, color::Stream};
+use crate::util::path::pretty;
 
 pub fn run(args: &InitArgs, ctx: &mut Ctx) -> Result<()> {
     if args.list_presets {
@@ -19,7 +21,7 @@ pub fn run(args: &InitArgs, ctx: &mut Ctx) -> Result<()> {
         return Ok(());
     }
     if !args.dir.is_dir() {
-        return Err(MrgError::usage(format!("{} is not a directory", args.dir.display())));
+        return Err(MrgError::usage(format!("{} is not a directory", pretty(&args.dir))));
     }
 
     let mut selected: Vec<&'static Preset> = Vec::new();
@@ -49,14 +51,15 @@ pub fn run(args: &InitArgs, ctx: &mut Ctx) -> Result<()> {
             match presets::upgrade(&existing, &fresh) {
                 Some(text) => {
                     std::fs::write(&path, text).at(&path)?;
-                    ctx.ui.info(&format!("[+] Upgraded {} ({described})", path.display()));
+                    ctx.ui.info(&format!("[+] Upgraded {} ({described})", ctx.ui.path(&path)));
                 }
                 None => ctx.ui.info("[=] .mrgignore already contains everything from the template"),
             }
             return Ok(());
         }
         if !args.force {
-            let overwrite = ctx.prompter.confirm(&format!("{} exists. Overwrite?", path.display()), false)?;
+            let question = format!("{} exists. Overwrite?", ui::path_on(Stream::Err, &path));
+            let overwrite = ctx.prompter.confirm(&question, false)?;
             if !overwrite {
                 ctx.ui.info("[!] Kept the existing file (use --upgrade to add missing patterns).");
                 return Ok(());
@@ -64,6 +67,6 @@ pub fn run(args: &InitArgs, ctx: &mut Ctx) -> Result<()> {
         }
     }
     std::fs::write(&path, fresh).at(&path)?;
-    ctx.ui.info(&format!("[+] Created {} ({described})", path.display()));
+    ctx.ui.info(&format!("[+] Created {} ({described})", ctx.ui.path(&path)));
     Ok(())
 }

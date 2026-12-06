@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 pub enum MrgError {
     #[error("{0}")]
     Usage(String),
-    #[error("{}: {source}", path.display())]
+    #[error("{}: {source}", crate::util::path::pretty(path))]
     Io {
         path: PathBuf,
         #[source]

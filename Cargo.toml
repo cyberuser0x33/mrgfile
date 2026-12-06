@@ -1,13 +1,12 @@
 [package]
 name = "mrgfile"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.88"
 authors = ["cyberuser0x33 <cyberuser0x33@protonmail.com>"]
 description = "A fast CLI tool to merge project files into a single structured document optimized for LLM context (AI analysis)."
 license = "AGPL-3.0-only"
 repository = "https://github.com/cyberuser0x33/mrgfile"
-homepage = "https://github.com/cyberuser0x33/mrgfile"
 readme = "README.md"
 keywords = ["llm", "ai-context", "merger", "cli", "devtools"]
 categories = ["command-line-utilities", "development-tools"]

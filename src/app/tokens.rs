@@ -18,7 +18,7 @@ pub fn run(cmd: &TokensCmd, ctx: &mut Ctx) -> Result<()> {
     let text = match binary::classify(&bytes) {
         Classified::Text(t) => t,
         Classified::Binary(r) => {
-            return Err(MrgError::usage(format!("{} is not a text file ({r})", path.display())));
+            return Err(MrgError::usage(format!("{} is not a text file ({r})", crate::util::path::pretty(&path))));
         }
     };
 
@@ -48,7 +48,7 @@ pub fn run(cmd: &TokensCmd, ctx: &mut Ctx) -> Result<()> {
         (0..counters.len()).into_par_iter().map(|i| (labels[i].to_string(), counters.count_all_one(i, text))).collect();
     rows.sort_by_key(|r| r.1);
 
-    ui.info(&format!("File: {}", path.display()));
+    ui.info(&format!("File: {}", ui.path(&path)));
     for (label, n) in &rows {
         ui.result(&format!("{label}: ~{}", thousands(*n)));
     }

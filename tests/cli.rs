@@ -48,7 +48,8 @@ fn merges_structure_and_skips_binaries_silently() {
         .stdout(predicate::str::contains("logo.png").not());
 
     let doc = fs::read_to_string(&out).unwrap();
-    assert!(doc.starts_with("mrgfile: 0.2.0\nproject: demo\ncreated-utc: "));
+    let expected_head = format!("mrgfile: {}\nproject: demo\ncreated-utc: ", env!("CARGO_PKG_VERSION"));
+    assert!(doc.starts_with(&expected_head));
     let head: Vec<&str> = doc.lines().take(7).collect();
     let stamp = |l: &str, key: &str| l.strip_prefix(key).map(str::to_owned).unwrap();
     // 2026-11-07//15:16:41  and  2026-11-07//16:16:41 +01:00
@@ -210,7 +211,7 @@ fn stdout_output_keeps_status_on_stderr() {
         .args(["merge", p.to_str().unwrap(), "-o", "-", "--tokenizers", "none"])
         .assert()
         .success()
-        .stdout(predicate::str::starts_with("mrgfile: 0.2.0"))
+        .stdout(predicate::str::starts_with(format!("mrgfile: {}", env!("CARGO_PKG_VERSION"))))
         .stderr(predicate::str::contains("Execution-Time: "));
 }
 
@@ -222,12 +223,15 @@ fn rejects_dangerous_clone_urls() {
 
 #[test]
 fn version_text_has_no_program_name_prefix() {
+    mrg().arg("--version").assert().success().stdout(predicate::str::starts_with(format!(
+        "MERGE FILE\nBuild-Release: {}\nRepository: https://github.com/",
+        env!("CARGO_PKG_VERSION")
+    )));
     mrg()
-        .arg("--version")
+        .arg("-V")
         .assert()
         .success()
-        .stdout(predicate::str::starts_with("MERGE FILE\nBuild-Release: 0.2.0\nRepository: https://github.com/"));
-    mrg().arg("-V").assert().success().stdout(predicate::str::starts_with("mrg 0.2.0"));
+        .stdout(predicate::str::starts_with(format!("mrg {}", env!("CARGO_PKG_VERSION"))));
 }
 
 #[test]
@@ -251,4 +255,39 @@ fn gitignore_is_updated_automatically_unless_disabled() {
     fs::write(p.join(".gitignore"), "/target\n").unwrap();
     merge(&p, &t.path().join("c.txt"), &["--no-update-gitignore"]).success();
     assert_eq!(fs::read_to_string(p.join(".gitignore")).unwrap(), "/target\n");
+}
+
+#[test]
+fn merge_dot_reports_clean_paths() {
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path().join("demo");
+    fs::create_dir(&p).unwrap();
+    fs::write(p.join("a.rs"), "fn a() {}\n").unwrap();
+
+    // `mrg merge .` + --yes: the new .mrgignore is reported with its full path (no `\\?\` prefix),
+    // the document by its plain name (no `./` or `.\`).
+    let shown = p.canonicalize().unwrap();
+    let shown = shown.to_string_lossy();
+    let shown = shown.strip_prefix(r"\\?\").unwrap_or(&shown);
+    mrg()
+        .current_dir(&p)
+        .args(["merge", ".", "--yes", "--tokenizers", "none"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(r"\\?\").not())
+        .stdout(predicate::str::contains(format!("[+] Created {shown}")))
+        .stdout(predicate::str::contains("[+] Created mrg-demo.txt ("));
+}
+
+#[test]
+fn init_dot_reports_plain_file_name() {
+    let t = tempfile::tempdir().unwrap();
+    mrg()
+        .current_dir(t.path())
+        .args(["init", ".", "--force"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("[+] Created .mrgignore ("))
+        .stdout(predicate::str::contains("./.mrgignore").not())
+        .stdout(predicate::str::contains(r".\.mrgignore").not());
 }

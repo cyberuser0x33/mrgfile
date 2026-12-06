@@ -62,28 +62,39 @@ pub fn run(argv: Vec<OsString>) -> Result<()> {
         offline: g.offline,
     };
 
-    match cli.command {
-        Command::Init(a) => app::init::run(&a, &mut ctx),
+    // The tip about `setup-icons` follows commands that deal with `.mrgignore`, and only on success.
+    let hint = matches!(cli.command, Command::Init(_) | Command::Merge(_) | Command::Update(_) | Command::CloneRepo(_));
+    let result = dispatch(cli.command, &mut ctx);
+    if result.is_ok() && hint {
+        app::icons::maybe_hint(&ctx);
+    }
+    result
+}
+
+fn dispatch(command: Command, ctx: &mut Ctx) -> Result<()> {
+    match command {
+        Command::Init(a) => app::init::run(&a, ctx),
         Command::Merge(c) => {
             let dir = match c.dir {
                 Some(d) => d,
-                None => app::pick_directory(&mut ctx)?,
+                None => app::pick_directory(ctx)?,
             };
-            app::merge::run(merge_request(dir, &c.args, false), &mut ctx).map(|_| ())
+            app::merge::run(merge_request(dir, &c.args, false), ctx).map(|_| ())
         }
         Command::Update(c) => {
             let dir = match c.dir {
                 Some(d) => d,
-                None => app::pick_directory(&mut ctx)?,
+                None => app::pick_directory(ctx)?,
             };
-            app::merge::run(merge_request(dir, &c.args, true), &mut ctx).map(|_| ())
+            app::merge::run(merge_request(dir, &c.args, true), ctx).map(|_| ())
         }
-        Command::CloneRepo(c) => app::clone::run(&c, &mut ctx).map(|_| ()),
-        Command::Tree(c) => app::tree::run(&c, &mut ctx),
-        Command::Show(c) => app::show::run(&c, &mut ctx),
-        Command::Tokens(c) => app::tokens::run(&c, &mut ctx),
-        Command::Verify(c) => app::verify::run(&c, &mut ctx),
-        Command::Tokenizers { action } => app::tokenizers::run(&action, &mut ctx),
+        Command::CloneRepo(c) => app::clone::run(&c, ctx).map(|_| ()),
+        Command::Tree(c) => app::tree::run(&c, ctx),
+        Command::Show(c) => app::show::run(&c, ctx),
+        Command::Tokens(c) => app::tokens::run(&c, ctx),
+        Command::Verify(c) => app::verify::run(&c, ctx),
+        Command::SetupIcons(a) => app::icons::run(&a, ctx),
+        Command::Tokenizers { action } => app::tokenizers::run(&action, ctx),
         Command::Completions { shell } => {
             clap_complete::generate(shell, &mut Cli::command(), "mrg", &mut std::io::stdout());
             Ok(())

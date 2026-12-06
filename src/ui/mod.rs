@@ -7,6 +7,13 @@ pub mod progress;
 pub mod prompt;
 
 use crate::util::timer::Stopwatch;
+use std::path::Path;
+
+/// A path for a message printed on `stream`: normalised (`util::path::pretty`) and highlighted.
+/// Prompts are drawn on stderr, so they use `color::Stream::Err`.
+pub fn path_on(stream: color::Stream, path: &Path) -> String {
+    color::paint_fg(stream, color::PATH, &crate::util::path::pretty(path)).into_owned()
+}
 
 /// Output channel. Status goes to stdout, except when the document itself is written
 /// to stdout (`-o -`), then everything is redirected to stderr.
@@ -19,6 +26,15 @@ pub struct Ui {
 }
 
 impl Ui {
+    fn stream(&self) -> color::Stream {
+        if self.status_to_stderr { color::Stream::Err } else { color::Stream::Out }
+    }
+
+    /// A highlighted, normalised path for a status line of this channel.
+    pub fn path(&self, path: &Path) -> String {
+        path_on(self.stream(), path)
+    }
+
     pub fn info(&self, msg: &str) {
         if self.quiet {
             return;

@@ -15,5 +15,5 @@ pub fn run(cmd: &ShowCmd, ctx: &mut Ctx) -> Result<()> {
         print!("{files}");
         return Ok(());
     }
-    pager::view(&crate::util::display_path(&path), "md", files)
+    pager::view(&crate::util::path::pretty(&path), "md", files)
 }

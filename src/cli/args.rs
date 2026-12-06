@@ -82,6 +82,8 @@ pub enum Command {
     Tokens(TokensCmd),
     /// Check the SHA3-256 of a merged document against its header.
     Verify(VerifyCmd),
+    /// Add a Nerd Font icon for .mrgignore to your PowerShell profile (Terminal-Icons); asks first.
+    SetupIcons(SetupIconsArgs),
     /// Manage the tokenizer cache.
     Tokenizers {
         #[command(subcommand)]
@@ -301,6 +303,19 @@ pub struct TokensCmd {
     /// Use every tokenizer family (one entry per family).
     #[arg(long)]
     pub all: bool,
+}
+
+#[derive(Args, Debug)]
+pub struct SetupIconsArgs {
+    /// PowerShell profile to edit (default: `$PROFILE` as reported by `pwsh`, then `powershell`).
+    #[arg(long, value_name = "FILE")]
+    pub profile: Option<PathBuf>,
+    /// Show the block that would be written and exit; nothing is changed.
+    #[arg(long)]
+    pub dry_run: bool,
+    /// Remove the block added earlier (a backup `<profile>.mrg-bak` is kept).
+    #[arg(long)]
+    pub remove: bool,
 }
 
 #[derive(Args, Debug)]

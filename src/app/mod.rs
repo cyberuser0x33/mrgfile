@@ -2,6 +2,7 @@
 //! except the argument structs, and no function here calls `process::exit`.
 
 pub mod clone;
+pub mod icons;
 pub mod init;
 pub mod merge;
 pub mod show;
@@ -59,7 +60,7 @@ pub fn pick_document(file: Option<PathBuf>, ctx: &mut Ctx) -> Result<PathBuf> {
         0 => Err(MrgError::usage("no mrg-*.txt file in the current directory; pass a file")),
         1 => Ok(docs.into_iter().next().unwrap_or_default()),
         _ if ctx.interactive() => {
-            let names: Vec<String> = docs.iter().map(|p| crate::util::display_path(p)).collect();
+            let names: Vec<String> = docs.iter().map(|p| crate::util::path::pretty(p)).collect();
             let i = ctx.prompter.select("Select a merged file", &names, 0)?;
             Ok(docs.into_iter().nth(i).unwrap_or_default())
         }
@@ -99,7 +100,8 @@ impl Document {
     pub fn load(path: &Path) -> Result<Self> {
         let bytes = std::fs::read(path).at(path)?;
         let loc = header::locate(&bytes).ok_or_else(|| {
-            MrgError::usage(format!("{} is not an mrgfile document (no #=#=#=# delimiter)", path.display()))
+            let shown = crate::util::path::pretty(path);
+            MrgError::usage(format!("{shown} is not an mrgfile document (no #=#=#=# delimiter)"))
         })?;
         let head_end = loc.body_start - header::DELIM.len();
         let head = std::str::from_utf8(&bytes[..head_end])

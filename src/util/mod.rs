@@ -2,6 +2,7 @@
 
 pub mod clock;
 pub mod fmt;
+pub mod path;
 pub mod size;
 pub mod timer;
 

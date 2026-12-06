@@ -16,6 +16,8 @@ use std::sync::atomic::{AtomicU8, Ordering};
 pub const RED: &str = "31";
 pub const GREEN: &str = "32";
 pub const YELLOW: &str = "33";
+/// Highlight for file-system paths inside messages and prompts.
+pub const PATH: &str = GREEN;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Choice {
@@ -93,6 +95,17 @@ pub fn wrap(code: &str, text: &str) -> String {
     format!("\x1b[{code}m{text}\x1b[0m")
 }
 
+/// `ESC[<code>m text ESC[39m`: resets only the foreground, so an enclosing bold/dim style
+/// (a dialoguer prompt is bold) is kept after the colored part.
+pub fn wrap_fg(code: &str, text: &str) -> String {
+    format!("\x1b[{code}m{text}\x1b[39m")
+}
+
+/// Like [`paint`], but only the foreground color is reset afterwards.
+pub fn paint_fg<'a>(stream: Stream, code: &str, text: &'a str) -> Cow<'a, str> {
+    if enabled(stream) { Cow::Owned(wrap_fg(code, text)) } else { Cow::Borrowed(text) }
+}
+
 /// Colors `text` for `stream` when colors are enabled there, otherwise returns it untouched.
 pub fn paint<'a>(stream: Stream, code: &str, text: &'a str) -> Cow<'a, str> {
     if enabled(stream) { Cow::Owned(wrap(code, text)) } else { Cow::Borrowed(text) }
@@ -107,6 +120,11 @@ mod tests {
         assert_eq!(wrap(YELLOW, "warning: x"), "\u{1b}[33mwarning: x\u{1b}[0m");
         assert_eq!(wrap(GREEN, "ok"), "\u{1b}[32mok\u{1b}[0m");
         assert_eq!(wrap(RED, ""), "\u{1b}[31m\u{1b}[0m");
+    }
+
+    #[test]
+    fn wrap_fg_keeps_other_attributes() {
+        assert_eq!(wrap_fg(PATH, r"E:\proj"), "\u{1b}[32mE:\\proj\u{1b}[39m");
     }
 
     #[test]

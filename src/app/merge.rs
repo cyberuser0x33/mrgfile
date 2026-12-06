@@ -31,7 +31,7 @@ use crate::tokens::{
     registry::Registry,
 };
 use crate::tree::{self, Item, Kind, RenderOpts, Style};
-use crate::ui::{pager, progress, prompt::LargeChoice};
+use crate::ui::{self as ui_mod, color::Stream, pager, progress, prompt::LargeChoice};
 use crate::util::{
     self, clock,
     fmt::thousands,
@@ -248,9 +248,9 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
     let a = req.args;
     let mut sw = Stopwatch::start();
 
-    let root = std::fs::canonicalize(&req.root).at(&req.root)?;
+    let root = util::path::canonical(&req.root).at(&req.root)?;
     if !root.is_dir() {
-        return Err(MrgError::usage(format!("{} is not a directory", req.root.display())));
+        return Err(MrgError::usage(format!("{} is not a directory", util::path::pretty(&req.root))));
     }
     let project = req
         .project
@@ -278,9 +278,10 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
         && !req.is_update
         && !ctx.yes
     {
-        let ok = sw.paused(|| ctx.prompter.confirm(&format!("{} exists. Overwrite?", p.display()), false))?;
+        let question = format!("{} exists. Overwrite?", ui_mod::path_on(Stream::Err, p));
+        let ok = sw.paused(|| ctx.prompter.confirm(&question, false))?;
         if !ok {
-            return Err(MrgError::Other(format!("{} exists; use --yes, `mrg update` or -o", p.display())));
+            return Err(MrgError::Other(format!("{} exists; use --yes, `mrg update` or -o", util::path::pretty(p))));
         }
     }
 
@@ -297,7 +298,10 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
         } else {
             sw.paused(|| {
                 ctx.prompter.confirm(
-                    &format!("No .mrgignore in {}. Create one from the default template?", root.display()),
+                    &format!(
+                        "No .mrgignore in {}. Create one from the default template?",
+                        ui_mod::path_on(Stream::Err, &root)
+                    ),
                     true,
                 )
             })?
@@ -305,7 +309,7 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
         if create {
             let p = root.join(settings::IGNORE_FILE);
             std::fs::write(&p, &text).at(&p)?;
-            ui.info(&format!("[+] Created {}", p.display()));
+            ui.info(&format!("[+] Created {}", ui.path(&p)));
         } else {
             ui.verbose("no .mrgignore: using built-in defaults (nothing written)");
             fallback = Some(text);
@@ -362,7 +366,7 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
     // never merge our own output
     let mut own_outputs: Vec<String> = Vec::new();
     if let Dest::File(p) = &dest
-        && let (Ok(dir), Some(name)) = (std::fs::canonicalize(&out_dir), p.file_name())
+        && let (Ok(dir), Some(name)) = (util::path::canonical(&out_dir), p.file_name())
     {
         if let Ok(rel) = dir.join(name).strip_prefix(&root)
             && let Some(s) = rel.to_str()
@@ -645,7 +649,7 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
         )
         .at(&parts_dir)?;
         drop(fin);
-        size_desc = format!("{total_parts} parts in {}", parts_dir.display());
+        size_desc = format!("{total_parts} parts in {}", ui.path(&parts_dir));
         outputs.extend(written.into_iter().map(|w| w.path));
     } else {
         match &dest {
@@ -657,7 +661,7 @@ pub fn run(req: MergeRequest<'_>, ctx: &mut Ctx) -> Result<MergeReport> {
                 }
                 let size = fin.body_start + fin.body_len + crate::output::header::DELIM.len() as u64;
                 fin.file.persist(p).map_err(|e| MrgError::io(p, e.error))?;
-                size_desc = format!("{} ({})", util::display_path(p), format_size(size));
+                size_desc = format!("{} ({})", ui.path(p), format_size(size));
                 outputs.push(p.clone());
             }
             Dest::Stdout => {

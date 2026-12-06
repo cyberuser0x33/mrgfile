@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+### Added
+- `mrg setup-icons`: adds a Nerd Font icon (`nf-md-alpha_m_circle_outline`) for `.mrgignore` to the PowerShell profile (Terminal-Icons). It shows the exact block, asks first and only appends; without a terminal nothing changes unless `--yes` is given. `--dry-run` shows the block, `--remove` takes it out again (backup `<profile>.mrg-bak`), `--profile FILE` picks the file instead of asking `pwsh`/`powershell` for `$PROFILE`.
+- A one-line tip about it is printed once per user, on stderr, after `init`/`merge`/`update`/`clone` in an interactive terminal where PowerShell is plausible. It is remembered in `<config dir>/mrgfile/icons-hint-shown`; `MRG_NO_HINTS=1`, `-q` and `--yes` silence it. Nothing is ever changed by `cargo install` itself.
+
+## 0.2.1 - 2026-12-06
+### Fixed
+- Windows: paths no longer show the verbatim prefix (`\\?\E:\proj` -> `E:\proj`, `\\?\UNC\srv\share` -> `\\srv\share`). The project root is canonicalised through `util::path::canonical`, which strips the prefix only when the short form is equivalent (long paths and reserved device names keep it).
+- Paths in messages are normalised on every platform: native separators, no `./` or `.\` prefix (`.\.mrgignore` -> `.mrgignore`), no duplicate or trailing separators.
+### Changed
+- The full path in prompts (`No .mrgignore in <dir>`, `<file> exists. Overwrite?`, `Delete <cache>?`) and in `[+] Created ...` lines is highlighted in green (`--color`, `NO_COLOR`, `CLICOLOR_FORCE` apply as before). Only the foreground color is reset, so the bold prompt text stays bold.
+- Output documents on Windows are reported with `\` separators instead of `/`.
+
 ## 0.2.0 - 2026-11-08
 ### Breaking
 - CLI redesigned around subcommands: `merge`, `clone`, `update`, `tree`, `show`, `tokens`, `verify`, `tokenizers`, `init`, `completions`. 0.1.x flags are not supported any more (see `docs/MIGRATION-0.1-to-0.2.md`). Short forms: `-m` merge, `-u` update, `-c` tokens. `-o` now means `--output` (use `--include` for the old `-o <patterns>`).

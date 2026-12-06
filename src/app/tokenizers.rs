@@ -9,7 +9,7 @@ pub fn run(cmd: &TokenizersCmd, ctx: &mut Ctx) -> Result<()> {
     let registry = Registry::load();
     match cmd {
         TokenizersCmd::List => {
-            ctx.ui.result(&format!("cache: {}", download::cache_dir()?.display()));
+            ctx.ui.result(&format!("cache: {}", crate::util::path::pretty(&download::cache_dir()?)));
             for e in registry.entries() {
                 let state = if download::is_cached(e) { "cached" } else { "-" };
                 let flags =
@@ -43,7 +43,8 @@ pub fn run(cmd: &TokenizersCmd, ctx: &mut Ctx) -> Result<()> {
         }
         TokenizersCmd::Clean => {
             let dir = download::cache_dir()?;
-            if dir.is_dir() && ctx.prompter.confirm(&format!("Delete {}?", dir.display()), true)? {
+            let question = format!("Delete {}?", crate::ui::path_on(crate::ui::color::Stream::Err, &dir));
+            if dir.is_dir() && ctx.prompter.confirm(&question, true)? {
                 std::fs::remove_dir_all(&dir).at(&dir)?;
                 ctx.ui.info("[+] cache removed");
             }

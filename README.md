@@ -132,12 +132,26 @@ Full reference: [docs/CLI.md](docs/CLI.md) · design notes: [docs/DECISIONS.md](
 
 ---
 
+## 🎨 Icon for `.mrgignore` (PowerShell, optional)
+
+Icons are drawn by your terminal, not by `mrg`. With [Terminal-Icons](https://github.com/devblackops/Terminal-Icons) and a Nerd Font v3:
+
+```powershell
+mrg setup-icons --dry-run   # show the block that would be appended to $PROFILE
+mrg setup-icons             # ask, then append it (only appends; nothing else is touched)
+mrg setup-icons --remove    # take it out again (a backup is kept)
+```
+
+`cargo install` never changes your system; the command above is the only thing that does, and only after you confirm. A one-line tip about it is shown once after your first interactive `mrg init`/`merge` (`MRG_NO_HINTS=1` turns it off).
+
+---
+
 ## 📊 Sample Output
 
 `mrg -m .` writes `mrg-<project>.txt`:
 
 ````text
-mrgfile: 0.2.0
+mrgfile: 0.2.1
 project: my_project
 created-utc: 2026-11-08//09:15:30
 created-local: 2026-11-08//10:15:30 +01:00
