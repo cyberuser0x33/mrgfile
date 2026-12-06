@@ -47,7 +47,7 @@ cargo install --git https://github.com/cyberuser0x33/mrgfile.git --force   # Git
 
 ### 🧱 Build notes
 
-- Rust **1.85+** is required.
+- Rust **1.88+** is required.
 - The tree-sitter grammars are compiled from C, so you need a C compiler (MSVC Build Tools on Windows, Xcode command line tools on macOS, `build-essential` on Linux).
 - Lighter builds: `cargo install mrgfile --no-default-features --features lang-rust` (features: `gix-clone`, `lang-rust`, `lang-python`, `lang-js`, `lang-ts`, `lang-go`, `lang-java`, `lang-c`, `mangen`). Without `gix-clone`, `mrg clone` uses the system `git`.
 - Pre-built binaries for Linux, macOS and Windows are attached to the [GitHub releases](https://github.com/cyberuser0x33/mrgfile/releases).

@@ -2,7 +2,7 @@
 name = "mrgfile"
 version = "0.2.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 authors = ["cyberuser0x33 <cyberuser0x33@protonmail.com>"]
 description = "A fast CLI tool to merge project files into a single structured document optimized for LLM context (AI analysis)."
 license = "AGPL-3.0-only"
